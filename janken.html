@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>じゃんけんゲーム</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .game {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      color: #2d3748;
+    }
+
+    .score {
+      font-size: 16px;
+      color: #718096;
+      margin-bottom: 30px;
+    }
+
+    .score span {
+      font-weight: bold;
+      color: #2d3748;
+    }
+
+    .hands {
+      font-size: 80px;
+      margin: 20px 0;
+      min-height: 100px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .hand-label {
+      font-size: 13px;
+      color: #718096;
+      margin-bottom: 4px;
+    }
+
+    .hand-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .vs {
+      font-size: 20px;
+      font-weight: bold;
+      color: #a0aec0;
+      align-self: center;
+      padding-bottom: 10px;
+    }
+
+    .result {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 16px 0;
+      min-height: 36px;
+    }
+
+    .result.win  { color: #38a169; }
+    .result.lose { color: #e53e3e; }
+    .result.draw { color: #d69e2e; }
+
+    .draw-banner {
+      display: none;
+      font-size: 32px;
+      font-weight: bold;
+      color: #d69e2e;
+      background: #fefcbf;
+      border: 2px solid #f6e05e;
+      border-radius: 12px;
+      padding: 10px 20px;
+      margin: 8px 0;
+      animation: pulse 0.4s ease-in-out;
+    }
+
+    .draw-banner.show {
+      display: block;
+    }
+
+    @keyframes pulse {
+      0%   { transform: scale(0.8); opacity: 0; }
+      60%  { transform: scale(1.1); }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    button {
+      font-size: 36px;
+      padding: 12px 20px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      border-color: #4299e1;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .btn-reset {
+      margin-top: 24px;
+      font-size: 14px;
+      padding: 8px 20px;
+      border-radius: 8px;
+      background: #edf2f7;
+      border: none;
+      color: #4a5568;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #e2e8f0;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <h1>✊ じゃんけんゲーム</h1>
+    <div class="score">
+      勝ち：<span id="wins">0</span>
+      負け：<span id="losses">0</span>
+      引き分け：<span id="draws">0</span>
+    </div>
+
+    <div class="hands">
+      <div class="hand-box">
+        <div class="hand-label">あなた</div>
+        <div id="player-hand">❓</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="hand-box">
+        <div class="hand-label">コンピュータ</div>
+        <div id="cpu-hand">❓</div>
+      </div>
+    </div>
+
+    <div class="draw-banner" id="draw-banner">🤝 あいこ！もう一度！ 🤝</div>
+    <div class="result" id="result">↓ 手を選んでください</div>
+
+    <div class="buttons">
+      <button onclick="play('グー')"  title="グー">✊</button>
+      <button onclick="play('チョキ')" title="チョキ">✌️</button>
+      <button onclick="play('パー')"  title="パー">✋</button>
+    </div>
+
+    <button class="btn-reset" onclick="resetScore()">スコアをリセット</button>
+  </div>
+
+  <script>
+    const hands = ['グー', 'チョキ', 'パー'];
+    const emoji = { 'グー': '✊', 'チョキ': '✌️', 'パー': '✋' };
+
+    let wins = 0, losses = 0, draws = 0;
+
+    function play(playerChoice) {
+      const cpuChoice = hands[Math.floor(Math.random() * 3)];
+
+      document.getElementById('player-hand').textContent = emoji[playerChoice];
+      document.getElementById('cpu-hand').textContent = emoji[cpuChoice];
+
+      const resultEl = document.getElementById('result');
+      const bannerEl = document.getElementById('draw-banner');
+      resultEl.className = 'result';
+      bannerEl.className = 'draw-banner';
+
+      if (playerChoice === cpuChoice) {
+        resultEl.textContent = `お互い「${playerChoice}」！引き分けです`;
+        resultEl.classList.add('draw');
+        // アニメーションをリセットして再生
+        bannerEl.classList.remove('show');
+        void bannerEl.offsetWidth;
+        bannerEl.classList.add('show');
+        draws++;
+      } else if (
+        (playerChoice === 'グー'  && cpuChoice === 'チョキ') ||
+        (playerChoice === 'チョキ' && cpuChoice === 'パー')  ||
+        (playerChoice === 'パー'  && cpuChoice === 'グー')
+      ) {
+        resultEl.textContent = '🎉 あなたの勝ち！';
+        resultEl.classList.add('win');
+        wins++;
+      } else {
+        resultEl.textContent = '😢 あなたの負け…';
+        resultEl.classList.add('lose');
+        losses++;
+      }
+
+      if (playerChoice !== cpuChoice) bannerEl.classList.remove('show');
+      document.getElementById('wins').textContent = wins;
+      document.getElementById('losses').textContent = losses;
+      document.getElementById('draws').textContent = draws;
+    }
+
+    function resetScore() {
+      wins = 0; losses = 0; draws = 0;
+      document.getElementById('wins').textContent = 0;
+      document.getElementById('losses').textContent = 0;
+      document.getElementById('draws').textContent = 0;
+      document.getElementById('player-hand').textContent = '❓';
+      document.getElementById('cpu-hand').textContent = '❓';
+      const resultEl = document.getElementById('result');
+      resultEl.textContent = '↓ 手を選んでください';
+      resultEl.className = 'result';
+      document.getElementById('draw-banner').className = 'draw-banner';
+    }
+  </script>
+</body>
+</html>
